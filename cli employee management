@@ -1,0 +1,92 @@
+
+const readline = require("readline");
+
+// Create interface for user input
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+// Employee data storage
+let employees = [];
+
+// Main menu display
+function showMenu() {
+  console.log("\n=== Employee Management System ===");
+  console.log("1. Add Employee");
+  console.log("2. View All Employees");
+  console.log("3. Remove Employee by ID");
+  console.log("4. Exit");
+
+  rl.question("Select an option (1-4): ", (choice) => {
+    switch (choice) {
+      case "1":
+        addEmployee();
+        break;
+      case "2":
+        listEmployees();
+        break;
+      case "3":
+        removeEmployee();
+        break;
+      case "4":
+        console.log("Exiting... Goodbye!");
+        rl.close();
+        break;
+      default:
+        console.log("Invalid option. Please try again.");
+        showMenu();
+    }
+  });
+}
+
+// Add new employee
+function addEmployee() {
+  rl.question("Enter Employee Name: ", (name) => {
+    rl.question("Enter Employee ID: ", (id) => {
+      if (!name || !id) {
+        console.log("❌ Both Name and ID are required!");
+        showMenu();
+        return;
+      }
+      // Check if ID already exists
+      if (employees.some((emp) => emp.id === id)) {
+        console.log("⚠️ Employee ID already exists!");
+      } else {
+        employees.push({ name, id });
+        console.log(`✅ Employee '${name}' added successfully!`);
+      }
+      showMenu();
+    });
+  });
+}
+
+// Display all employees
+function listEmployees() {
+  console.log("\n=== Employee List ===");
+  if (employees.length === 0) {
+    console.log("No employees found.");
+  } else {
+    employees.forEach((emp, index) => {
+      console.log(`${index + 1}. Name: ${emp.name}, ID: ${emp.id}`);
+    });
+  }
+  showMenu();
+}
+
+// Remove employee by ID
+function removeEmployee() {
+  rl.question("Enter Employee ID to remove: ", (id) => {
+    const index = employees.findIndex((emp) => emp.id === id);
+    if (index === -1) {
+      console.log("❌ Employee not found.");
+    } else {
+      const removed = employees.splice(index, 1);
+      console.log(`🗑️ Removed Employee: ${removed[0].name}`);
+    }
+    showMenu();
+  });
+}
+
+// Start the app
+showMenu();
